@@ -1,0 +1,26 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+import "@openzeppelin/contracts/access/Ownable.sol";
+
+/**
+ * @title ChiProtocolToken
+ * @dev The governance token for the first LST-backed stablecoin on Base.
+ */
+contract ChiToken is ERC20, Ownable {
+    uint256 public constant MAX_SUPPLY = 200_000_000 * 10**18;
+    
+    constructor() ERC20("Chi Protocol", "CHI") Ownable(msg.sender) {
+        // Initial mint for the protocol's liquidity and stability pool
+        _mint(msg.sender, 50_000_000 * 10**18);
+    }
+
+    /**
+     * @notice Minting function for rewards and governance emissions.
+     */
+    function mint(address to, uint256 amount) external onlyOwner {
+        require(totalSupply() + amount <= MAX_SUPPLY, "Exceeds max supply");
+        _mint(to, amount);
+    }
+}
